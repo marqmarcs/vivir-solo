@@ -1,0 +1,13 @@
+# Microdatos y archivos de trabajo fuera del repositorio publico
+ENIGH/
+data_work/
+*.zip
+*.csv
+*.rds
+*.dta
+*.RData
+.Rhistory
+.Rproj.user/
+*.log
+.DS_Store
+Thumbs.db

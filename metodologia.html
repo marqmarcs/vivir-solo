@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cómo hicimos las cuentas — ¿A quién le alcanza para vivir solo?</title>
+  <meta name="description" content="Explicación accesible y verificable de cómo se construyeron los datos, las fórmulas de ingreso, el diseño muestral, los contrastes y la comparación ajustada con la ENIGH 2024.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido-metodologia">Saltar al contenido</a>
+
+  <!-- ENCABEZADO -->
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="masthead-top">
+        <span class="kicker-stamp">GUÍA METODOLÓGICA · ENIGH 2024</span>
+        <span class="badge badge-obs">REPRODUCIBLE EN R · INEGI</span>
+      </div>
+      <h1 class="display-title">
+        Cómo hicimos<br>
+        <span class="title-cut">las cuentas</span>
+      </h1>
+      <p class="lead-copy">
+        Esta página explica sin rodeos cómo pasamos de los microdatos de la <strong>ENIGH 2024 Nueva Serie</strong>
+        a las cifras que ves en <em>«¿A quién le alcanza para vivir solo?»</em>, para que cualquier persona pueda
+        entender las decisiones y otra persona pueda auditarlas y reproducirlas.
+      </p>
+    </div>
+  </header>
+
+  <!-- MENÚ -->
+  <nav class="section-nav" aria-label="Navegación metodológica">
+    <div class="container section-nav-inner">
+      <a href="./index.html">← Volver a la app</a>
+      <a href="#a-quienes-contamos">1. A quiénes contamos</a>
+      <a href="#que-contamos-ingreso">2. Ingreso</a>
+      <a href="#como-calculamos-estados">3. Cifras estatales</a>
+      <a href="#como-comparamos">4. Dos estados</a>
+      <a href="#comparacion-ajustada">5. Ajustada (Q50)</a>
+      <a href="#alcance-datos">6. Alcance</a>
+    </div>
+  </nav>
+
+  <main id="contenido-metodologia" class="container">
+    <div class="method-article-layout">
+      <!-- ÍNDICE LATERAL -->
+      <aside class="method-toc" aria-label="Índice de preguntas">
+        <h2 class="method-toc-title">Seis preguntas clave</h2>
+        <ol>
+          <li><a href="#ejemplo-inicial">Antes de empezar: un ejemplo</a></li>
+          <li><a href="#a-quienes-contamos">¿A quiénes contamos?</a></li>
+          <li><a href="#que-contamos-ingreso">¿Qué contamos como ingreso?</a></li>
+          <li><a href="#como-calculamos-estados">¿Cómo calculamos las cifras de cada estado?</a></li>
+          <li><a href="#como-comparamos">¿Cómo comparamos dos estados?</a></li>
+          <li><a href="#comparacion-ajustada">¿Qué hace la comparación ajustada?</a></li>
+          <li><a href="#alcance-datos">¿Hasta dónde llegan los datos?</a></li>
+          <li><a href="#codigo-y-fuentes">Código en R y fuente oficial</a></li>
+        </ol>
+      </aside>
+
+      <!-- CUERPO DE LA GUÍA -->
+      <div class="method-content">
+
+        <!-- EJEMPLO DE APERTURA: $15,000 INGRESO / $6,000 RENTA -->
+        <section id="ejemplo-inicial" class="method-example-card">
+          <span class="badge badge-user">EJEMPLO PASO A PASO</span>
+          <h2>Primero, una cuenta sencilla</h2>
+          <p>
+            Imagina a una persona que vive sola, tiene un ingreso mensual en dinero de <strong>$15,000</strong>
+            y paga <strong>$6,000</strong> de renta al mes:
+          </p>
+
+          <div class="budget-big-bar" role="img" aria-label="Ejemplo: 40% se va en renta ($6,000) y quedan $9,000 (60%) antes de los demás gastos">
+            <div class="budget-seg-rent" style="width: 40%;">
+              <span>RENTA · 40%</span>
+              <span>$6,000</span>
+            </div>
+            <div class="budget-seg-left" style="width: 60%;">
+              <span>QUEDAN · 60%</span>
+              <span>$9,000</span>
+            </div>
+          </div>
+
+          <div class="calc-kpis" style="margin-bottom:0.65rem;">
+            <div class="calc-kpi-card">
+              <div class="kpi-title">Carga de renta</div>
+              <div class="kpi-num" style="color:var(--carmine);">40.0%</div>
+              <div class="kpi-ci">$6,000 ÷ $15,000 = 0.40 (40% de su ingreso en dinero)</div>
+            </div>
+            <div class="calc-kpi-card">
+              <div class="kpi-title">Lo que queda después de pagar la renta</div>
+              <div class="kpi-num">$9,000 / mes</div>
+              <div class="kpi-ci">$15,000 − $6,000, antes de comida, transporte, luz y demás gastos</div>
+            </div>
+          </div>
+
+          <p style="margin:0;font-size:0.9rem;color:var(--ink-muted);">
+            En toda la aplicación repetimos exactamente estas dos operaciones —<strong>hogar por hogar</strong>— para las personas
+            entrevistadas por el INEGI en 2024, antes de resumir cada estado.
+          </p>
+        </section>
+
+        <!-- PREGUNTA 1 -->
+        <section id="a-quienes-contamos" class="method-q-section">
+          <span class="chapter-tag">PREGUNTA 1 DE 6</span>
+          <h2>1. ¿A quiénes contamos?</h2>
+          <p>
+            Partimos de los <strong>91,414 hogares</strong> entrevistados en la <strong>ENIGH 2024 Nueva Serie</strong>.
+            Para responder nuestra pregunta, aplicamos tres filtros consecutivos y transparentes:
+          </p>
+          <ul>
+            <li><strong>Hogares de una sola persona:</strong> nos quedamos con <code>tot_integ == 1</code> en <code>concentradohogar</code> (12,528 hogares entrevistados; validado 1 a 1 contra la tabla <code>poblacion</code> sin duplicados).</li>
+            <li><strong>Vivienda rentada:</strong> cruzamos por <code>folioviv</code> (conservado como texto de 10 dígitos) con la tabla <code>viviendas</code> y seleccionamos <code>tenencia == "1"</code> («es rentada»), lo que da <strong>2,084 hogares entrevistados</strong> (que representan 1,099,422 hogares). Así distinguimos la renta reportada (<code>viviendas$renta</code>) de la imputación de alquiler que el INEGI estima para viviendas propias o prestadas (<code>estim_pago</code> / <code>estim_alqu</code>).</li>
+            <li><strong>Un solo hogar por vivienda (<code>tot_hog == 1</code>):</strong> excluimos <strong>127 hogares</strong> unipersonales que vivían en viviendas compartidas por 2 a 4 hogares (76,832 hogares representados), porque la renta en la ENIGH se pregunta para toda la vivienda y no puede atribuirse qué fracción pagaba el hogar de una persona. Con esta decisión retenemos <strong>1,957 hogares entrevistados</strong> (93.9% de la muestra y 93.0% de los hogares representados).</li>
+          </ul>
+
+          <h3>Qué indicadores requieren ingreso positivo</h3>
+          <ul>
+            <li><strong>Cuánto pagaban de renta:</strong> usa los <strong>1,957 hogares entrevistados</strong> (100% tiene <code>renta &gt; 0</code>, sin datos faltantes), que representan <strong>1,022,590 hogares</strong>.</li>
+            <li><strong>Qué parte del ingreso se iba en renta</strong> y <strong>Cuánto les quedaba después de pagar la renta:</strong> requieren además un <strong>ingreso mensual en dinero mayor que cero</strong>. Solo <strong>4 hogares</strong> del universo principal registraron $0 de ingreso corriente monetario (2 con <code>ing_cor = 0</code> que vivían de retiros de ahorro/percepciones, 1 cuyos ingresos fueron 100% regalos en especie y 1 que combinó regalos en especie y autoconsumo de negocio). El denominador final para carga y saldo es de <strong>1,953 hogares entrevistados</strong>, que representan <strong>1,020,159 hogares</strong>.</li>
+          </ul>
+
+          <div class="callout-note">
+            <strong>Hogares entrevistados vs. hogares representados:</strong> un <em>hogar entrevistado</em> (<code>n</code>) es una
+            entrevista real en la encuesta. Cada entrevista lleva un <em>factor de expansión</em> (<code>factor</code>) que indica a
+            cuántos hogares similares del país representa; al sumar esos factores obtenemos los <em>hogares representados</em> (<code>N_hat</code>).
+          </div>
+
+          <div class="table-scroll" id="method-flow-table"></div>
+        </section>
+
+        <!-- PREGUNTA 2 -->
+        <section id="que-contamos-ingreso" class="method-q-section">
+          <span class="chapter-tag">PREGUNTA 2 DE 6</span>
+          <h2>2. ¿Qué contamos como ingreso?</h2>
+          <p>
+            Usamos el <strong>ingreso corriente en dinero (monetario)</strong> porque la renta se paga en efectivo o por transferencia,
+            no con regalos en especie, prestaciones recibidas en bienes ni con un alquiler imputado. En la ENIGH 2024 Nueva Serie,
+            la variable general de ingreso corriente (<code>ing_cor</code>) mezcla entradas en dinero con componentes en especie
+            (todos reportados al trimestre).
+          </p>
+
+          <h3>Fórmula y variables de la ENIGH 2024</h3>
+          <div class="formula-box">
+            ing_mon_trim = ing_cor − estim_alqu − remu_espec − transf_hog − trans_inst − auto_neg_eff − otros_neg_eff<br>
+            ing_mon_mes  = ing_mon_trim / 3
+          </div>
+          <ul>
+            <li><code>estim_alqu</code> (<code>concentradohogar</code>): alquiler imputado de vivienda propia o prestada (es <strong>$0</strong> en el 100% de las viviendas rentadas).</li>
+            <li><code>remu_espec</code>: remuneraciones laborales recibidas en especie (presente en 444 hogares del universo).</li>
+            <li><code>transf_hog</code> y <code>trans_inst</code>: bienes o servicios recibidos en especie de otros hogares o instituciones (704 y 151 hogares, respectivamente).</li>
+            <li><strong>Conciliación de negocios propios (<code>noagro</code> y <code>agro</code>) sin restar dos veces:</strong> en la ENIGH Nueva Serie, el INEGI integra el autoconsumo/autosuministro (<code>auto_tri</code>) y otros montos no monetarios como trueque o pago en especie (<code>otros_tri</code>) dentro del ingreso neto trimestral de negocios (<code>ing_tri</code>), que suma exactamente a <code>concentradohogar$noagrop</code> y <code>agrope</code> (diferencia &lt; <code>1e-11</code> en el universo). Para no restar montos que nunca sumaron cuando un negocio tuvo pérdida o ingreso cero, acotamos negocio por negocio el descuento efectivo a <code>min(max(ing_tri, 0), auto_tri + otros_tri)</code>. Además, verificamos que <strong>no debe restarse</strong> el autoconsumo de <code>gastoshogar</code> (<code>tipo_gasto == "G3"</code>), porque según el <em>Diseño conceptual</em> del INEGI (p. 37) ese reporte no entra en <code>ing_cor</code>.</li>
+          </ul>
+
+          <div class="table-scroll" id="method-reconcil-table"></div>
+
+          <h3>¿Qué cambia con la definición alternativa de ingreso?</h3>
+          <p>
+            Como análisis de sensibilidad calculamos también el ingreso corriente excluyendo únicamente el alquiler imputado:
+            <code>(ing_cor − estim_alqu) / 3</code> (que conserva remuneraciones y regalos en especie). Con esa definición alternativa,
+            la mediana nacional de carga baja de <strong>21.4% a 19.6%</strong> (−1.8 puntos porcentuales), pero el ordenamiento entre
+            entidades se mantiene muy cercano (correlación de rangos de Spearman <strong>0.861</strong> entre los 30 estados con cifra publicada)
+            y las conclusiones de los dos pares destacados no se invierten: en Querétaro vs. Estado de México la brecha sigue siendo incierta
+            (+3.4 pp, IC 95% [−4.6, +9.1]), y en CDMX vs. Querétaro la brecha observada sigue siendo clara (+8.2 pp, IC 95% [+1.4, +15.8]).
+          </p>
+        </section>
+
+        <!-- PREGUNTA 3 -->
+        <section id="como-calculamos-estados" class="method-q-section">
+          <span class="chapter-tag">PREGUNTA 3 DE 6</span>
+          <h2>3. ¿Cómo calculamos las cifras de cada estado?</h2>
+          <p>
+            <strong>Primero calculamos las tres variables para cada hogar individual</strong> y solo después resumimos cada estado:
+          </p>
+          <div class="formula-box">
+            1) renta_mes_i        = viviendas.renta_i<br>
+            2) carga_renta_i      = renta_mes_i / ing_mon_mes_i<br>
+            3) saldo_post_renta_i = ing_mon_mes_i − renta_mes_i
+          </div>
+          <p>
+            Nunca dividimos la renta mediana estatal entre el ingreso mediano estatal, porque la razón de medianas puede diferir mucho
+            de la carga que vive el hogar típico.
+          </p>
+          <ul>
+            <li><strong>Factor de expansión y diseño de encuesta:</strong> para obtener la mediana estatal ordenamos a los hogares del estado y acumulamos sus factores de expansión (<code>factor</code>) hasta llegar al 50% del total ponderado. Para el <strong>percentil 90 (P90)</strong> hacemos lo mismo hasta el 90%: ese número marca el punto a partir del cual se ubica aproximadamente el 10% con mayor carga de renta en ese grupo.</li>
+            <li><strong>Intervalo de confianza al 95%:</strong> como la ENIGH entrevista una muestra y no a todos los hogares del país, cada estimación tiene un margen de incertidumbre. El intervalo al 95% muestra el rango de valores compatibles con los datos bajo el diseño complejo de la encuesta (estratos <code>est_dis</code>, unidades primarias de muestreo <code>upm</code> y <code>factor</code>).</li>
+            <li><strong>Por qué un mismo estado puede tener respaldo en un indicador y no en otro:</strong> las rentas suelen declararse en cifras redondas ($1,500, $2,000, $2,500), lo que genera escalones en la distribución; y el P90 depende de apenas el 10% superior de los hogares entrevistados en cada estado, por lo que requiere muestras más grandes para no volverse ruidoso.</li>
+          </ul>
+
+          <h3>Umbrales de publicación (decisiones de este proyecto)</h3>
+          <p>
+            Evaluamos cada indicador de forma independiente con un semáforo de tres niveles adaptado a cuantiles.
+            Estos umbrales son <strong>decisiones editoriales y estadísticas del proyecto</strong> (inspiradas en convenciones del INEGI):
+          </p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nivel</th>
+                  <th>Medianas (renta, carga, saldo)</th>
+                  <th>Percentil 90 de carga (P90)</th>
+                  <th>Cómo se muestra</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Publicable</strong></td>
+                  <td><code>n ≥ 30</code>, <code>UPM ≥ 15</code> y <code>CV &lt; 15%</code></td>
+                  <td><code>n ≥ 50</code>, <code>UPM ≥ 20</code> y <code>CV &lt; 15%</code></td>
+                  <td>Color sólido en el mapa y cifra visible</td>
+                </tr>
+                <tr>
+                  <td><strong>Con cautela</strong></td>
+                  <td><code>n ≥ 25</code>, <code>UPM ≥ 15</code> y <code>CV ≤ 30%</code></td>
+                  <td><code>n ≥ 40</code>, <code>UPM ≥ 18</code> y <code>CV ≤ 30%</code></td>
+                  <td>Trama diagonal + etiqueta visible «Con cautela»</td>
+                </tr>
+                <tr class="row-ins">
+                  <td><strong>Respaldo insuficiente</strong></td>
+                  <td><code>n &lt; 25</code>, <code>UPM &lt; 15</code> o <code>CV &gt; 30%</code></td>
+                  <td><code>n &lt; 40</code>, <code>UPM &lt; 18</code> o <code>CV &gt; 30%</code></td>
+                  <td>Achurado gris; cifra reservada en mapa y ficha</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="method-semaforo-counts" style="margin-top:0.65rem;font-size:0.88rem;color:var(--ink-muted);"></p>
+
+          <h3 id="rango-rentas-p99">Rango central de rentas (P25–P75) y el extremo del 1% más alto (P99)</h3>
+          <p>
+            Para responder <em>«¿En qué rango están las rentas?»</em> en cada ficha estatal estimamos los percentiles ponderados
+            <strong>P25, P50, P75 y P99</strong> de la renta mensual reportada (<code>viviendas$renta</code>) sobre el universo completo de
+            renta (<strong>1,957 hogares entrevistados</strong> que representan <strong>1,022,590 hogares</strong>), con el mismo diseño muestral
+            y las 500 réplicas <code>subbootstrap</code> (validadas contra intervalos <code>beta</code>/Woodruff y 1,000 réplicas).
+          </p>
+          <ul>
+            <li><strong>Rango central (P25 a P75):</strong> aplica las mismas reglas de publicación de tres niveles que la mediana (<code>n ≥ 30 / 25</code>, <code>UPM ≥ 15</code>, <code>CV &lt; 15% / ≤ 30%</code>). Solo dibujamos la barra del 50% central —y clasificamos la renta ingresada en <em>«Haz tu cuenta»</em> como por debajo, dentro o por encima— cuando <strong>tanto P25 como P75</strong> tienen respaldo (<strong>28 de 32 entidades</strong>; quedan fuera Tlaxcala, Campeche, Chiapas y Ciudad de México, donde P25 y P50 sí tienen respaldo pero la amplia cola superior lleva el CV de P75 a 30.8%).</li>
+            <li><strong>Regla de publicación para el P99 (el 1% más alto):</strong> un percentil extremo depende de muy pocas entrevistas. Exigimos soporte real en la cola superior (<code>renta ≥ P99</code>): <strong>Publicable</strong> si hay al menos <code>15</code> hogares, <code>15</code> UPM, <code>5</code> hogares por encima del umbral y <code>CV &lt; 15%</code>; <strong>Con cautela</strong> si hay al menos <code>5</code> hogares, <code>5</code> UPM, <code>3</code> hogares arriba del umbral y <code>CV ≤ 30%</code>; y <strong>Muestra insuficiente para estimar este extremo</strong> en cualquier otro caso.</li>
+            <li><strong>Qué arrojó el diagnóstico del P99:</strong> en <strong>ninguna de las 32 entidades</strong> hay muestra suficiente (incluso en los estados con mayor muestra, solo 1 a 3 hogares respaldan el 1% superior; en CDMX, BCS, Colima, Aguascalientes, Coahuila, Jalisco y Querétaro el P99 recae en un solo hogar). A nivel <strong>Nacional</strong>, el P99 se estima en <strong>$25,000 al mes</strong> (IC 95% de réplicas: <strong>[$20,000, $35,000]</strong>; intervalo <code>beta</code>: [$22,000, $49,000]), respaldado por <strong>7 hogares en 6 UPM</strong> (4 empatados en $25,000 y 3 arriba; entre las 500 réplicas varía de $17,000 a $35,000), por lo que solo se presenta como referencia nacional <strong>con cautela</strong>.</li>
+          </ul>
+          <div class="table-scroll" id="method-p99-table"></div>
+        </section>
+
+        <!-- PREGUNTA 4 -->
+        <section id="como-comparamos" class="method-q-section">
+          <span class="chapter-tag">PREGUNTA 4 DE 6</span>
+          <h2>4. ¿Cómo comparamos dos estados?</h2>
+          <p>
+            Para afirmar que un estado supera a otro no basta mirar si sus barras o intervalos individuales parecen cercanos o lejanos.
+            Calculamos directamente la <strong>diferencia entre las dos entidades</strong> (<code>mediana_A − mediana_B</code>) en cada una
+            de las <strong>500 réplicas <code>subbootstrap</code></strong> (esquema Rao–Wu–Yue) construidas a nivel UPM sobre el diseño
+            completo de los 91,414 hogares de la ENIGH 2024 antes de acotar al universo. Con la distribución de esas 500 diferencias
+            construimos el <strong>intervalo de confianza al 95% para la diferencia</strong> (percentiles 2.5 y 97.5).
+          </p>
+
+          <ul>
+            <li><strong>Ejemplo en pesos (Querétaro vs. Estado de México):</strong> la diferencia de renta mediana es <strong>+$1,800 al mes</strong> ($3,800 vs. $2,000), con un IC 95% de <strong>[+$500, +$2,500]</strong>. Como el intervalo queda por completo arriba de cero, los datos respaldan que en Querétaro pagaban más en pesos.</li>
+            <li><strong>Ejemplos en puntos porcentuales:</strong>
+              <ul>
+                <li><em>Ciudad de México vs. Querétaro:</em> la diferencia en carga es <strong>+10.0 pp</strong> (33.1% vs. 23.1%), con IC 95% de <strong>[+2.2, +16.9 pp]</strong> — no incluye cero, por lo que sí distinguimos una carga mayor en CDMX.</li>
+                <li><em>Querétaro vs. Estado de México:</em> la diferencia en carga es <strong>+2.7 pp</strong> (23.1% vs. 20.5%), con IC 95% de <strong>[−5.7, +8.8 pp]</strong> — como el intervalo cruza el cero, mostramos el aviso: <em>«Con esta muestra, la diferencia es incierta»</em>.</li>
+              </ul>
+            </li>
+          </ul>
+
+          <h3>Comprobaciones hechas (descriptivas vs. modelo ajustado)</h3>
+          <ul>
+            <li><strong>En el análisis descriptivo (medianas, P90 y contrastes observados):</strong> verificamos que nuestro algoritmo de cuantiles ponderados coincida sin discrepancia (<code>0.00e+00</code>) con <code>survey::svyquantile(..., qrule = "math")</code>; contrastamos los intervalos de réplica frente a intervalos analíticos <code>beta</code> (Woodruff/Korn–Graubard) —adoptando el coeficiente de variación más conservador entre ambos para que los empates en múltiplos de $500 no oculten incertidumbre—; y comprobamos estabilidad Monte Carlo comparando <code>500</code> contra <code>1,000</code> réplicas independientes (diferencia relativa mediana en los errores estándar de <strong>3.2%</strong> en carga, <strong>3.8%</strong> en renta y <strong>4.1%</strong> en saldo).</li>
+            <li><strong>En el modelo ajustado (<code>Q50</code>):</strong> verificamos convergencia con matriz de rango completo en las <strong>500/500 réplicas</strong>; evaluamos especificaciones alternas con edad en spline cúbico, localidad binaria <code>urbano/rural</code>, robustez agregando sexo y escolaridad, sensibilidad de ingreso y una submuestra restringida a ciudades de 100 mil o más habitantes.</li>
+          </ul>
+        </section>
+
+        <!-- PREGUNTA 5 -->
+        <section id="comparacion-ajustada" class="method-q-section">
+          <span class="chapter-tag chapter-tag-dark">PREGUNTA 5 DE 6</span>
+          <h2>5. ¿Qué hace la comparación ajustada?</h2>
+          <p>
+            Las medianas observadas del mapa mezclan dos cosas: diferencias reales entre estados y diferencias en quién vive solo en cada lugar
+            (por ejemplo, en CDMX el 97% de los entrevistados del universo vive en localidades de 100 mil habitantes o más, mientras que en
+            otros estados hay mayor peso de ciudades medianas o localidades rurales).
+          </p>
+          <p>
+            Para explorar cuánto cambia el panorama al comparar perfiles parecidos, estimamos una <strong>regresión de la mediana</strong>
+            (regresión cuantílica agrupada en el cuantil <code>0.50</code>, ponderada con <code>factor</code> y replicada en las 500 réplicas
+            <code>subbootstrap</code>):
+          </p>
+          <div class="formula-box">
+            Q_0.50(carga_en_pp | X) = intercepto + indicadores_de_entidad + edad_grupo (4 tramos) + tam_loc_grp (3 niveles)
+          </div>
+          <ul>
+            <li><strong>Perfil de comparación y especificación aditiva:</strong> evaluamos el perfil conjunto de <strong>30 a 44 años en localidades de 100 mil habitantes o más</strong>. En una especificación aditiva (sin interacciones estado × perfil), elegir ese perfil fija el <strong>contexto de comparación</strong> (el nivel de carga predicho), mientras que <strong>la brecha estimada entre dos estados es constante entre perfiles</strong>.</li>
+            <li><strong>Criterio de soporte conjunto y cobertura final:</strong> para evitar comparar estados que casi no tienen observaciones en ese perfil, exigimos además <strong>al menos 5 hogares entrevistados y 5 UPM en la celda conjunta (30–44 años × ≥100 mil hab.)</strong>, junto con <code>n ≥ 25</code>, <code>UPM ≥ 15</code>, <code>n_100k ≥ 10</code> y <code>CV ≤ 30%</code>. Con esta regla, la vista ajustada cubre <strong>25 entidades</strong> (21 publicables + 4 con cautela) y <strong>300 de 496 contrastes</strong>. Las 7 entidades sin soporte conjunto (Chiapas, Guerrero, Hidalgo, Oaxaca, Tabasco, Tlaxcala y Zacatecas) quedan marcadas con sus conteos reales y se documenta la prueba alternativa <code>urbano/rural</code>.</li>
+            <li><strong>Interpretación como asociación:</strong> las diferencias ajustadas describen <strong>asociaciones estadísticas</strong> manteniendo constantes edad y tamaño de localidad; no miden un efecto causal ni controlan tamaño, antigüedad o ubicación exacta de la vivienda.</li>
+            <li><strong>Por qué solo se publica la mediana (<code>Q50</code>) y qué pasó con el <code>Q90</code>:</strong> probamos también el modelo en el percentil 90 (<code>tau = 0.90</code>), pero su incertidumbre resultó demasiado alta para defenderlo públicamente (CV mediano de 20.0% entre estados, 7 entidades por encima de 30% hasta 400%, e intervalos de diferencia como [−52.0, +17.4 pp] en Querétaro vs. Edomex). Por eso la vista ajustada publica únicamente la mediana condicional.</li>
+          </ul>
+          <p style="font-size:0.88rem;color:var(--ink-muted);">
+            <a href="./index.html#ajustado" class="inline-method-link" style="margin-left:0;">Ir a la sección «¿Y si comparamos perfiles parecidos?» →</a>
+          </p>
+        </section>
+
+        <!-- PREGUNTA 6 -->
+        <section id="alcance-datos" class="method-q-section">
+          <span class="chapter-tag">PREGUNTA 6 DE 6</span>
+          <h2>6. ¿Hasta dónde llegan los datos?</h2>
+          <ul>
+            <li><strong>Son rentas reportadas en 2024 por quienes ya vivían solos:</strong> las cifras describen a los hogares de una sola persona que ya rentaban una vivienda completa entre agosto y noviembre de 2024. La encuesta <strong>no observa</strong> qué renta lograría conseguir hoy una persona que busca mudarse ni precios de anuncios nuevos, y tampoco capta a quienes desistieron de vivir solos por no poder pagarlo.</li>
+            <li><strong>Comparación estatal, no por colonia ni ciudad:</strong> los promedios y medianas por entidad pueden ocultar enormes diferencias internas (por ejemplo, entre zonas céntricas y periferias dentro de una misma entidad o área metropolitana).</li>
+            <li><strong>El saldo después de la renta no es dinero «libre»:</strong> «Cuánto les quedaba después de pagar la renta» todavía debe alcanzar para alimentación, transporte, electricidad, agua, gas, internet, salud, ropa y ahorro.</li>
+            <li><strong>Cargas superiores a 100%:</strong> en el denominador válido encontramos <strong>33 hogares entrevistados</strong> (1.69% de la muestra; 21,213 hogares representados = 2.08%) cuya renta mensual superó su ingreso corriente monetario mensual. Al auditarlos confirmamos que son casos reales (por ejemplo, personas financiando la renta con ahorros, préstamos o apoyos registrados fuera del ingreso corriente), por lo que <strong>se conservan sin recortar</strong> en las medianas y P90 observados. En la calculadora <em>«Haz tu cuenta»</em>, cuando la renta ingresada supera al ingreso, la barra muestra explícitamente el déficit y cuántos pesos faltarían cada mes solo para cubrir la renta.</li>
+          </ul>
+        </section>
+
+        <!-- BLOQUE DE CÓDIGO Y FUENTES -->
+        <section id="codigo-y-fuentes" class="method-q-section">
+          <span class="chapter-tag chapter-tag-dark">REPRODUCIBILIDAD Y FUENTES</span>
+          <h2>Código en R, datos agregados y fuente oficial</h2>
+          <p>
+            Todo el procesamiento es reproducible en R a partir de los microdatos públicos del INEGI. Los microdatos originales
+            no se incluyen en el repositorio público; solo se exportan las estimaciones agregadas y la geometría simplificada del mapa.
+          </p>
+          <div class="method-links-grid">
+            <a class="method-link-tile" href="https://www.inegi.org.mx/programas/enigh/nc/2024/" target="_blank" rel="noopener noreferrer">
+              <strong>Fuente oficial: INEGI ENIGH 2024 ↗</strong>
+              Portal de microdatos, diseño conceptual, descripción de la base y diseño muestral.
+            </a>
+            <a class="method-link-tile" href="./README.md">
+              <strong>README.md (instalación y reproducción)</strong>
+              Requisitos de R, cómo configurar <code>ENIGH_DIR</code> y pasos para desplegar en GitHub Pages.
+            </a>
+            <a class="method-link-tile" href="./R/01_build_base.R">
+              <strong>R/01_build_base.R</strong>
+              Construcción de base hogar, flujo de exclusiones y reconciliación con <code>noagro</code> y <code>agro</code>.
+            </a>
+            <a class="method-link-tile" href="./R/02_diagnostico_entidades.R">
+              <strong>R/02_diagnostico_entidades.R</strong>
+              Diseño muestral completo, 500 y 1,000 réplicas <code>subbootstrap</code>, validación <code>beta</code> y 496 contrastes.
+            </a>
+            <a class="method-link-tile" href="./R/03_estimaciones_y_modelo.R">
+              <strong>R/03_estimaciones_y_modelo.R</strong>
+              Regresión cuantílica Q50/Q90, soporte conjunto 30–44 × ≥100k, robustez y exportación JSON.
+            </a>
+            <a class="method-link-tile" href="./R/05_verify_outputs.R">
+              <strong>R/05_verify_outputs.R</strong>
+              Pruebas automatizadas de identidades contables, semáforo de publicación y esquema JSON.
+            </a>
+          </div>
+          <p style="margin-top:1rem;margin-bottom:0;">
+            <a href="./index.html" class="cta-btn">← Volver a la aplicación interactiva</a>
+          </p>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>¿A quién le alcanza para vivir solo?</strong> · Guía metodológica («Cómo hicimos las cuentas»).
+        <a href="./index.html">Ir a la aplicación</a> ·
+        <a href="https://www.inegi.org.mx/programas/enigh/nc/2024/" target="_blank" rel="noopener noreferrer">ENIGH 2024 (INEGI) ↗</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="./js/metodologia.js" defer></script>
+</body>
+</html>

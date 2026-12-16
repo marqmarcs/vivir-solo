@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¿A quién le alcanza para vivir solo? — ENIGH 2024</title>
+  <meta name="description" content="Compara cuánto pagaban de renta las personas que vivían solas en distintos estados de México y qué parte de su ingreso se les iba en ese gasto. Datos de la ENIGH 2024.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <!-- PORTADA EDITORIAL -->
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="masthead-top">
+        <span class="kicker-stamp">ENIGH 2024 · MÉXICO</span>
+        <span class="badge badge-obs">RENTAS REPORTADAS EN 2024 · INEGI</span>
+      </div>
+
+      <h1 class="display-title">
+        ¿A quién le alcanza<br>
+        <span class="title-cut">para vivir solo?</span>
+      </h1>
+
+      <p class="lead-copy">
+        Compara cuánto pagaban de renta las personas que vivían solas en distintos estados de México
+        y qué parte de su ingreso se les iba en ese gasto. Datos de la ENIGH 2024.
+      </p>
+
+      <div class="national-strip" id="national-strip" aria-label="Resumen nacional observado ENIGH 2024">
+        <!-- Poblado dinámicamente desde ./data/vivir_solo_enigh2024.json -->
+      </div>
+
+      <div class="median-explainer">
+        <strong>¿Cómo se lee la mediana?</strong> Ordena a los hogares por el porcentaje de ingreso que destinan a renta.
+        La mediana marca la mitad de esa distribución ponderada: la mitad destinaba menos que esa cifra y la otra mitad destinaba más.
+        <a href="./metodologia.html#como-calculamos-estados" class="inline-method-link">Cómo hicimos las cuentas →</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVEGACIÓN PRINCIPAL -->
+  <nav class="section-nav" aria-label="Navegación principal">
+    <div class="container section-nav-inner">
+      <a href="#mapa">01 · Mapa</a>
+      <a href="#comparador">02 · Compara estados</a>
+      <a href="#calculadora">03 · Haz tu cuenta</a>
+      <a href="#ajustado">04 · Perfiles parecidos</a>
+      <a href="./metodologia.html" class="nav-method-link">Cómo hicimos las cuentas →</a>
+    </div>
+  </nav>
+
+  <main id="contenido-principal">
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN 01: MAPA DE MÉXICO (PROTAGONISTA VISUAL #1)       -->
+    <!-- ========================================================= -->
+    <section id="mapa" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-meta-row">
+            <span class="chapter-tag">01 / MAPA OBSERVADO</span>
+            <span class="badge badge-obs">RENTAS REPORTADAS EN 2024 · MEDIANAS PONDERADAS</span>
+          </div>
+          <h2>Qué parte del ingreso se va en renta</h2>
+          <p class="section-intro">
+            Explora el país estado por estado con una misma escala para comparar con justicia.
+            El mapa abre con <strong>qué parte del ingreso se iba en renta</strong> y puedes cambiar a
+            <strong>cuánto pagaban de renta</strong> o <strong>cuánto les quedaba después de pagar la renta</strong>.
+            <a href="./metodologia.html#como-calculamos-estados" class="inline-method-link">Ver cómo se calcula cada estado →</a>
+          </p>
+        </div>
+
+        <!-- Controles del mapa -->
+        <div class="map-toolbar">
+          <div class="metric-tabs" role="tablist" aria-label="Indicador del mapa">
+            <button type="button" class="metric-tab is-active" role="tab" aria-selected="true" data-metric="carga" id="tab-carga">
+              <span class="tab-label">Qué parte del ingreso se iba en renta</span>
+              <span class="tab-unit">% del ingreso mensual en dinero · 2024</span>
+            </button>
+            <button type="button" class="metric-tab" role="tab" aria-selected="false" data-metric="renta" id="tab-renta">
+              <span class="tab-label">Cuánto pagaban de renta</span>
+              <span class="tab-unit">pesos al mes · 2024</span>
+            </button>
+            <button type="button" class="metric-tab" role="tab" aria-selected="false" data-metric="saldo" id="tab-saldo">
+              <span class="tab-label">Cuánto les quedaba después de pagar la renta</span>
+              <span class="tab-unit">pesos al mes (antes de otros gastos) · 2024</span>
+            </button>
+          </div>
+
+          <div class="state-picker-wrap">
+            <label for="map-state-select" class="control-label">Elegir entidad (teclado):</label>
+            <select id="map-state-select" class="select-input" aria-label="Seleccionar entidad federativa en el mapa"></select>
+          </div>
+        </div>
+
+        <!-- Cuerpo mapa + ficha -->
+        <div class="map-layout">
+          <div class="map-stage-card">
+            <div class="map-legend-bar" id="map-legend" aria-label="Escala común del mapa y etiquetas visibles de precisión"></div>
+
+            <div class="svg-map-wrap">
+              <svg id="mexico-map-svg" class="mexico-svg" role="img" aria-label="Mapa interactivo de las 32 entidades de México"></svg>
+              <div id="map-tooltip" class="map-tooltip" hidden aria-hidden="true"></div>
+            </div>
+
+            <!-- Recuadro ampliado para entidades pequeñas -->
+            <div class="small-states-inset" aria-label="Acceso ampliado a entidades pequeñas">
+              <div class="inset-header">
+                <span class="inset-title">Enfoque entidades pequeñas</span>
+                <span class="inset-note">Misma escala y etiqueta de precisión · clic o teclado</span>
+              </div>
+              <div class="small-states-grid" id="small-states-grid"></div>
+            </div>
+          </div>
+
+          <!-- Ficha estatal -->
+          <aside class="state-card" id="state-card" aria-live="polite" aria-atomic="true">
+            <!-- Renderizado por js/map.js -->
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN 02: COMPARA DOS ESTADOS                           -->
+    <!-- ========================================================= -->
+    <section id="comparador" class="section-block section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-meta-row">
+            <span class="chapter-tag">02 / COMPARA DOS ESTADOS</span>
+            <span class="badge badge-obs">RENTAS REPORTADAS EN 2024 · CONTRASTE ENTRE ESTADOS</span>
+          </div>
+          <h2>Primero mira cuánto pagaban. Ahora mira qué parte del ingreso se les iba</h2>
+          <p class="section-intro">
+            Pagar más en pesos no siempre significa que la renta se coma una parte mayor del ingreso.
+            Compara dos estados y cambia de pregunta para ver si la diferencia se mantiene con la muestra de 2024.
+            <a href="./metodologia.html#como-comparamos" class="inline-method-link">Cómo comparamos dos estados →</a>
+          </p>
+        </div>
+
+        <!-- Accesos rápidos destacados -->
+        <div class="preset-bar" aria-label="Pares elegidos después de explorar los datos">
+          <span class="preset-label">Pares elegidos después de explorar los datos:</span>
+          <div class="preset-buttons" id="comparator-presets"></div>
+        </div>
+
+        <!-- Selectores de estados y pregunta activa -->
+        <div class="comparator-controls">
+          <div class="comp-select-group">
+            <div class="field-col">
+              <label for="comp-state-a" class="control-label">Entidad A</label>
+              <select id="comp-state-a" class="select-input"></select>
+            </div>
+            <span class="vs-pill" aria-hidden="true">VS</span>
+            <div class="field-col">
+              <label for="comp-state-b" class="control-label">Entidad B</label>
+              <select id="comp-state-b" class="select-input"></select>
+            </div>
+          </div>
+
+          <div class="question-tabs" role="tablist" aria-label="Pregunta del comparador">
+            <button type="button" class="q-tab is-active" role="tab" aria-selected="true" data-comp-metric="renta">
+              1. Cuánto pagaban de renta
+            </button>
+            <button type="button" class="q-tab" role="tab" aria-selected="false" data-comp-metric="carga">
+              2. Qué parte del ingreso se iba en renta
+            </button>
+            <button type="button" class="q-tab" role="tab" aria-selected="false" data-comp-metric="saldo">
+              3. Cuánto les quedaba después de pagar la renta
+            </button>
+          </div>
+        </div>
+
+        <!-- Visualización comparativa + veredicto -->
+        <div class="comparator-stage" id="comparator-stage" aria-live="polite">
+          <!-- Renderizado por js/comparator.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN 03: HAZ TU CUENTA (PROTAGONISTA VISUAL #2)        -->
+    <!-- ========================================================= -->
+    <section id="calculadora" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-meta-row">
+            <span class="chapter-tag">03 / HAZ TU CUENTA</span>
+            <span class="badge badge-user">TU ESCENARIO</span>
+            <span class="badge badge-obs">CONTRASTE: RENTAS REPORTADAS EN 2024</span>
+          </div>
+          <h2>¿Qué parte de tu ingreso se iría en renta?</h2>
+          <p class="section-intro">
+            Escribe <strong>tu ingreso mensual en dinero</strong> y <strong>la renta que estás viendo</strong>.
+            Verás cuánto absorbería la renta y cuánto te quedaría antes de comida, transporte, servicios y otros gastos,
+            junto a las <strong>rentas reportadas en 2024</strong> por personas que ya vivían solas en ese estado.
+            <a href="./metodologia.html#alcance-datos" class="inline-method-link">Qué alcance tienen estos datos →</a>
+          </p>
+        </div>
+
+        <div class="calc-grid">
+          <form class="calc-form" id="calc-form" novalidate>
+            <div class="calc-field">
+              <label for="calc-income" class="control-label">Tu ingreso mensual en dinero (MXN)</label>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix" aria-hidden="true">$</span>
+                <input id="calc-income" type="number" min="0" step="500" value="15000" inputmode="decimal" class="text-input">
+              </div>
+            </div>
+
+            <div class="calc-field">
+              <label for="calc-rent" class="control-label">La renta que estás viendo <span class="tag-inline">Tu escenario</span></label>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix" aria-hidden="true">$</span>
+                <input id="calc-rent" type="number" min="0" step="250" value="4500" inputmode="decimal" class="text-input">
+              </div>
+            </div>
+
+            <div class="calc-field">
+              <label for="calc-state" class="control-label">Estado para comparar (ENIGH 2024)</label>
+              <select id="calc-state" class="select-input"></select>
+            </div>
+
+            <div class="calc-presets">
+              <span class="control-label">Ejemplos rápidos:</span>
+              <div class="calc-preset-row">
+                <button type="button" class="chip-btn" data-inc="15000" data-rent="6000" data-ent="22">Ejemplo $15k / $6k · Querétaro</button>
+                <button type="button" class="chip-btn" data-inc="16000" data-rent="6000" data-ent="09">CDMX · $16k / $6k</button>
+                <button type="button" class="chip-btn chip-alert" data-inc="8000" data-rent="10500" data-ent="09">Déficit · $8k / $10.5k</button>
+                <button type="button" class="chip-btn" data-inc="12000" data-rent="2500" data-ent="29">Sin cifra estatal · Tlaxcala</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="calc-output" id="calc-output" aria-live="polite">
+            <!-- Renderizado por js/calculator.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN 04: VISTA AJUSTADA (SECCIÓN APARTE · SOLO Q50)    -->
+    <!-- ========================================================= -->
+    <section id="ajustado" class="section-block section-adjusted">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-meta-row">
+            <span class="chapter-tag chapter-tag-dark">04 / SECCIÓN APARTE</span>
+            <span class="badge badge-adj">ESTIMACIÓN AJUSTADA · MODELO DE LA MEDIANA (Q50)</span>
+          </div>
+          <h2>¿Y si comparamos perfiles parecidos?</h2>
+          <p class="section-intro">
+            El mapa de arriba muestra las medianas observadas de quienes vivían solos en cada estado.
+            En esta sección aparte ajustamos por <strong>edad</strong> y <strong>tamaño de localidad</strong> para comparar
+            el perfil de <strong>30 a 44 años en localidades de 100 mil habitantes o más</strong>. Son
+            <strong>asociaciones estadísticas</strong>, no relaciones de causa y efecto. Solo se publica la mediana (el P90 ajustado
+            tuvo demasiada incertidumbre).
+            <a href="./metodologia.html#comparacion-ajustada" class="inline-method-link">Cómo funciona la comparación ajustada →</a>
+          </p>
+        </div>
+
+        <div class="adjusted-notice">
+          <strong>Cobertura por soporte conjunto:</strong> solo se muestran estimaciones y comparaciones para las
+          <strong>25 entidades</strong> que tienen al menos <strong>5 hogares entrevistados y 5 UPM</strong> en el perfil
+          conjunto de 30 a 44 años en localidades de 100 mil o más habitantes (21 publicables + 4 con cautela; 300 de 496 pares).
+          Las 7 entidades sin ese soporte se identifican explícitamente con sus conteos reales.
+        </div>
+
+        <div class="adj-controls">
+          <div class="adj-preset-row">
+            <span class="preset-label">Pares elegidos después de explorar los datos:</span>
+            <button type="button" class="chip-btn" data-adj-a="22" data-adj-b="15">Querétaro vs. Estado de México</button>
+            <button type="button" class="chip-btn" data-adj-a="09" data-adj-b="22">CDMX vs. Querétaro</button>
+            <button type="button" class="chip-btn" data-adj-a="09" data-adj-b="20">Sin soporte en 100k+: CDMX vs. Oaxaca</button>
+          </div>
+          <div class="comp-select-group">
+            <div class="field-col">
+              <label for="adj-state-a" class="control-label">Entidad A</label>
+              <select id="adj-state-a" class="select-input"></select>
+            </div>
+            <span class="vs-pill" aria-hidden="true">VS</span>
+            <div class="field-col">
+              <label for="adj-state-b" class="control-label">Entidad B</label>
+              <select id="adj-state-b" class="select-input"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="adj-comparison-stage" class="adj-comparison-stage" aria-live="polite">
+          <!-- Renderizado por js/adjusted.js -->
+        </div>
+
+        <details class="support-details">
+          <summary>Ver tabla de soporte conjunto (hogares y UPM de 30–44 años en ≥100k hab.) en las 32 entidades</summary>
+          <div class="table-scroll" id="adj-support-table-wrap"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BANDA DE CIERRE HACIA «CÓMO HICIMOS LAS CUENTAS»          -->
+    <!-- ========================================================= -->
+    <section class="section-block section-method-cta" aria-labelledby="heading-cuentas">
+      <div class="container">
+        <div class="method-cta-box">
+          <div>
+            <span class="chapter-tag">TRANSPARENCIA Y REVISIÓN</span>
+            <h2 id="heading-cuentas">Cómo hicimos las cuentas</h2>
+            <p class="section-intro">
+              Si quieres revisar a quiénes contamos, qué entra en el ingreso en dinero, cómo se estiman los intervalos de
+              cada estado y hasta dónde llegan los datos de la ENIGH 2024, preparamos una guía paso a paso con fórmulas,
+              tablas de conciliación y enlaces a los scripts en R.
+            </p>
+            <ul class="method-quick-links">
+              <li><a href="./metodologia.html#a-quienes-contamos">1. ¿A quiénes contamos?</a></li>
+              <li><a href="./metodologia.html#que-contamos-ingreso">2. ¿Qué contamos como ingreso?</a></li>
+              <li><a href="./metodologia.html#como-calculamos-estados">3. ¿Cómo calculamos cada estado?</a></li>
+              <li><a href="./metodologia.html#como-comparamos">4. ¿Cómo comparamos dos estados?</a></li>
+              <li><a href="./metodologia.html#comparacion-ajustada">5. ¿Qué hace la comparación ajustada?</a></li>
+              <li><a href="./metodologia.html#alcance-datos">6. ¿Hasta dónde llegan los datos?</a></li>
+            </ul>
+          </div>
+          <div class="method-cta-actions">
+            <a href="./metodologia.html" class="cta-btn">Abrir «Cómo hicimos las cuentas» →</a>
+            <a href="https://www.inegi.org.mx/programas/enigh/nc/2024/" target="_blank" rel="noopener noreferrer" class="secondary-link">
+              Fuente oficial: ENIGH 2024 (INEGI) ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>¿A quién le alcanza para vivir solo?</strong> · Fuente:
+        <a href="https://www.inegi.org.mx/programas/enigh/nc/2024/" target="_blank" rel="noopener noreferrer">INEGI, ENIGH 2024 Nueva Serie</a>.
+        <a href="./metodologia.html">Cómo hicimos las cuentas</a> ·
+        <a href="./README.md">Código y reproducción en R (README)</a>.
+      </p>
+      <p class="footer-note">
+        Distingue siempre entre <strong>Rentas reportadas en 2024</strong>, <strong>Estimaciones ajustadas (Q50)</strong> y <strong>Tu escenario</strong>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="./js/map.js" defer></script>
+  <script src="./js/comparator.js" defer></script>
+  <script src="./js/calculator.js" defer></script>
+  <script src="./js/adjusted.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
