@@ -1,71 +1,60 @@
 # ¿A quién le alcanza para vivir solo? (ENIGH 2024)
 
-Aplicación web estática (revista de datos en español de México) y flujo reproducible en R sobre **renta mensual, carga sobre el ingreso corriente monetario y saldo después de pagar la renta** en hogares de una sola persona por entidad federativa en México, con microdatos de la **ENIGH 2024 Nueva Serie** del INEGI.
+Aplicación web interactiva en español de México para explorar **cuánto pagaban de renta** las personas que vivían solas en distintos estados del país, **qué parte de su ingreso en dinero se les iba en ese gasto** y **cuánto les quedaba después de pagar la renta** (antes de comida, transporte, servicios y otros gastos), usando datos de la **ENIGH 2024 Nueva Serie** del INEGI.
 
-Funciona por \$0 en **GitHub Pages** con rutas relativas (`./data/...`), sin backend y manteniendo los microdatos y archivos de trabajo fuera del repositorio público.
+Diseñada para funcionar por **\$0 en GitHub Pages** como sitio estático (`HTML + CSS + JavaScript`) con rutas relativas (`./data/...`), manteniendo los microdatos y archivos intermedios fuera del repositorio público.
 
-## Estructura del repositorio
+## Qué puedes hacer en la app
+
+- **01 · Mapa de México:** abre con *«Qué parte del ingreso se iba en renta»* y permite alternar con una misma escala a *«Cuánto pagaban de renta»* y *«Cuánto les quedaba después de pagar la renta»*. Incluye enfoque ampliado para entidades pequeñas (CDMX, Morelos, Tlaxcala, Aguascalientes y Colima), etiquetas visibles de precisión, rango central (`P25–P75`), detalle de *«El 1% de las rentas más altas»* y el botón *«Ver de dónde sale la cifra»*.
+- **02 · Compara dos estados:** abre con **Querétaro vs. Estado de México** (*«Primero mira cuánto pagaban. Ahora mira qué parte del ingreso se les iba»*) y **CDMX vs. Querétaro** como segundo ejemplo. Cuando el intervalo de una diferencia incluye cero, indica explícitamente: *«Con esta muestra, la diferencia es incierta»*.
+- **03 · Haz tu cuenta:** ingresa *«Tu ingreso mensual en dinero»* y *«La renta que estás viendo»* (**Tu escenario**) para ver cuánto absorbería la renta, cuánto faltaría en pesos si hay déficit, y cómo se compara con las **Rentas reportadas en 2024** (y con el rango central del estado cuando tiene respaldo).
+- **04 · ¿Y si comparamos perfiles parecidos? (sección aparte):** compara personas de 30 a 44 años en localidades de 100 mil habitantes o más (`Q50`) en las 25 entidades con soporte conjunto.
+- **Cómo hicimos las cuentas (`metodologia.html`):** guía paso a paso con un ejemplo inicial (\$15,000 de ingreso y \$6,000 de renta) y seis preguntas claras sobre a quiénes contamos, qué entra como ingreso, cómo se calculan los estados, cómo comparamos dos estados, qué hace la vista ajustada y hasta dónde llegan los datos.
+
+## Estructura lista para GitHub Pages (\$0)
 
 ```text
 vivir-solo/
-├── index.html                      # Aplicación interactiva (mapa, comparador, calculadora y vista ajustada Q50)
-├── metodologia.html                # Página independiente «Cómo hicimos las cuentas» (ejemplo + 6 preguntas)
-├── css/styles.css                  # Diseño editorial (papel cálido, tinta negra, carmín y amarillo limón)
-├── js/
-│   ├── map.js                      # Mapa SVG de 32 entidades + enfoque entidades pequeñas + "Ver de dónde sale la cifra"
-│   ├── comparator.js               # Comparador 2 estados + 496 contrastes por réplicas
-│   ├── calculator.js               # "Haz tu cuenta" (incluye déficit en pesos y aviso de mediana nacional)
-│   ├── adjusted.js                 # Vista aparte Q50 (25 entidades / 300 contrastes con soporte conjunto)
-│   ├── metodologia.js              # Hidrata tablas verificadas en metodologia.html desde el JSON maestro
-│   └── app.js                      # Carga con rutas relativas (./data/...)
-├── data/                           # SOLO estimaciones agregadas y geometría SVG (sin microdatos)
-│   ├── vivir_solo_enigh2024.json   # Estimaciones observadas, 496 contrastes y modelo Q50 (~127 KB)
-│   ├── diagnostico_entidades.json  # Diagnóstico completo de las 32 entidades y flujo de exclusiones
-│   └── mexico_estados_svg.json     # Paths SVG simplificados en proyección INEGI CCL (~37 KB)
-├── R/
-│   ├── 00_config.R                 # Rutas configurables (ENIGH_DIR, WORK_DIR, OUT_DIR), catálogos y umbrales
-│   ├── 01_build_base.R             # Base hogar, flujo de exclusiones y reconciliación con noagro y agro
-│   ├── 02_diagnostico_entidades.R  # Diseño muestral completo, 500 y 1,000 réplicas subbootstrap y contrastes
-│   ├── 03_estimaciones_y_modelo.R  # Regresión cuantílica Q50/Q90, soporte conjunto y exportación JSON
-│   ├── 04_build_map_svg.R          # Geometría vectorial de las 32 entidades -> SVG JSON
-│   └── 05_verify_outputs.R         # Pruebas automatizadas de identidades contables, semáforo y esquema JSON
-├── .gitignore                      # Excluye ENIGH/, data_work/, *.zip, *.csv y *.rds
+├── index.html                      # Aplicación interactiva principal
+├── metodologia.html                # Página independiente «Cómo hicimos las cuentas»
+├── css/styles.css                  # Diseño editorial (papel cálido, tinta, carmín y amarillo limón)
+├── js/                             # Lógica de mapa, comparador, calculadora, vista ajustada y metodología
+├── data/                           # ÚNICAMENTE resultados agregados y mapa SVG (sin microdatos)
+│   ├── vivir_solo_enigh2024.json   # Estimaciones observadas, 496 contrastes y modelo Q50 (~143 KB)
+│   ├── diagnostico_entidades.json  # Diagnóstico de las 32 entidades y flujo de exclusiones
+│   └── mexico_estados_svg.json     # Geometría simplificada de las 32 entidades (~37 KB)
+├── python/                         # Pipeline reproducible en Python (PEP 8)
+│   ├── config.py                   # Rutas (ENIGH_DIR, WORK_DIR, OUT_DIR), catálogos y reglas
+│   ├── build_base.py               # Base hogar, reconciliación noagro/agro y flujo de exclusiones
+│   └── diagnostico_entidades.py    # Cuantiles ponderados (P25, P50, P75, P90, P99) y 500 réplicas
+├── R/                              # Scripts de referencia en R (modelo cuantílico Q50 y mapa SVG)
+├── .gitignore                      # Excluye ENIGH/, data_work/, *.zip, *.csv, *.rds y *.pkl
 └── README.md
 ```
 
-## Resumen metodológico
+## Reproducir los cálculos en Python (PEP 8)
 
-- **Universo principal:** viviendas particulares rentadas (`tenencia = "1"`) ocupadas por un único hogar de una sola persona (`tot_integ = 1`, `tot_hog = 1`).
-  - *Cuánto pagaban de renta:* `1,957` hogares entrevistados (`1,022,590` representados; 93.9% de los `2,084` unipersonales en vivienda rentada).
-  - *Qué parte del ingreso se iba en renta* y *Cuánto les quedaba después de pagar la renta:* `1,953` hogares entrevistados con ingreso monetario positivo (`1,020,159` representados; `4` excluidos por ingreso monetario cero).
-- **Ingreso corriente monetario mensual:** `(ing_cor - estim_alqu - remu_espec - transf_hog - trans_inst - auto_neg_eff - otros_neg_eff) / 3`, conciliando negocio por negocio `noagro` y `agro` contra `noagrop` y `agrope` sin restar dos veces y sin descontar `gastoshogar` `G3`.
-- **Inferencia y comprobaciones:** diseño muestral completo (`est_dis`, `upm`, `factor` sobre `91,414` hogares) con `500` réplicas `subbootstrap` (Rao–Wu–Yue). En el análisis descriptivo se validó equivalencia puntual con `survey::svyquantile`, intervalos `beta`/Woodruff y estabilidad Monte Carlo a `1,000` réplicas. En la vista ajustada (`Q50` en el perfil `30–44 años × ≥100k hab.`) se verificó convergencia en `500/500` réplicas, soporte conjunto (`n_joint >= 5` y `UPM_joint >= 5`: **25 entidades** y **300/496 contrastes**), fallback `urbano/rural` y robustez con sexo y escolaridad (`Q90` condicional descartado).
-- Consulta todos los detalles en [`metodologia.html`](./metodologia.html) («Cómo hicimos las cuentas»).
+Los cálculos se ejecutan de forma local/offline en **Python 3** (siguiendo la guía de estilo [PEP 8](https://peps.python.org/pep-0008/)) para generar los resultados agregados que consume la web estática.
 
-## Reproducir los cálculos en R
+Requisitos en Python: `numpy`, `pandas`.
 
-Requisitos en R: `data.table`, `survey`, `quantreg`, `splines`, `jsonlite`, `sf`, `geodata`.
-
-1. Descarga de [INEGI — ENIGH 2024 Nueva Serie](https://www.inegi.org.mx/programas/enigh/nc/2024/) los ZIP oficiales en CSV: `concentradohogar`, `viviendas`, `poblacion`, `gastoshogar`, `noagro` y `agro`, y colócalos fuera del repositorio (define `ENIGH_DIR`).
-2. Ejecuta los scripts en orden desde la raíz del repositorio:
+1. Coloca los ZIP oficiales de la ENIGH 2024 Nueva Serie del INEGI (`concentradohogar`, `viviendas`, `noagro` y `agro`) en una carpeta local fuera del repositorio y define `ENIGH_DIR`.
+2. Ejecuta desde la raíz del repositorio:
 
 ```powershell
 $env:ENIGH_DIR = "C:\ruta\a\tu\carpeta\ENIGH"
-Rscript R/01_build_base.R
-Rscript R/02_diagnostico_entidades.R
-Rscript R/03_estimaciones_y_modelo.R
-Rscript R/04_build_map_svg.R
-Rscript R/05_verify_outputs.R
+py python/build_base.py
+py python/diagnostico_entidades.py
 ```
 
 ## Probar localmente y desplegar en GitHub Pages (\$0)
 
 ```powershell
-python -m http.server 8080
+py -m http.server 8080
 ```
 
-Abre `http://localhost:8080/` y `http://localhost:8080/metodologia.html`. Todas las rutas son relativas (`./`), por lo que la app funciona sin cambios bajo un subpath como `https://<tu-usuario>.github.io/vivir-solo/`.
+Abre `http://localhost:8080/` y `http://localhost:8080/metodologia.html`. Todas las rutas usan `./`, por lo que funciona sin cambios en GitHub Pages (`https://<tu-usuario>.github.io/vivir-solo/`).
 
-Para publicar en GitHub Pages:
 1. Sube el repositorio público a GitHub (`git push -u origin main`).
 2. En **Settings → Pages → Build and deployment**, elige **Deploy from a branch**, rama **`main`** y carpeta **`/ (root)`**.
