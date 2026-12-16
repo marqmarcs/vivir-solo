@@ -18,7 +18,7 @@
     <div class="container masthead-inner">
       <div class="masthead-top">
         <span class="kicker-stamp">GUÍA METODOLÓGICA · ENIGH 2024</span>
-        <span class="badge badge-obs">REPRODUCIBLE EN R · INEGI</span>
+        <span class="badge badge-obs">REPRODUCIBLE EN PYTHON · INEGI</span>
       </div>
       <h1 class="display-title">
         Cómo hicimos<br>
@@ -58,7 +58,7 @@
           <li><a href="#como-comparamos">¿Cómo comparamos dos estados?</a></li>
           <li><a href="#comparacion-ajustada">¿Qué hace la comparación ajustada?</a></li>
           <li><a href="#alcance-datos">¿Hasta dónde llegan los datos?</a></li>
-          <li><a href="#codigo-y-fuentes">Código en R y fuente oficial</a></li>
+          <li><a href="#codigo-y-fuentes">Código en Python y fuente oficial</a></li>
         </ol>
       </aside>
 
@@ -317,10 +317,10 @@
         <!-- BLOQUE DE CÓDIGO Y FUENTES -->
         <section id="codigo-y-fuentes" class="method-q-section">
           <span class="chapter-tag chapter-tag-dark">REPRODUCIBILIDAD Y FUENTES</span>
-          <h2>Código en R, datos agregados y fuente oficial</h2>
+          <h2>Código en Python (PEP 8), datos agregados y fuente oficial</h2>
           <p>
-            Todo el procesamiento es reproducible en R a partir de los microdatos públicos del INEGI. Los microdatos originales
-            no se incluyen en el repositorio público; solo se exportan las estimaciones agregadas y la geometría simplificada del mapa.
+            Todo el procesamiento es reproducible en Python (siguiendo la guía de estilo PEP 8) a partir de los microdatos públicos del INEGI.
+            Los microdatos originales no se incluyen en el repositorio público; solo se exportan las estimaciones agregadas y la geometría simplificada del mapa.
           </p>
           <div class="method-links-grid">
             <a class="method-link-tile" href="https://www.inegi.org.mx/programas/enigh/nc/2024/" target="_blank" rel="noopener noreferrer">
@@ -329,23 +329,23 @@
             </a>
             <a class="method-link-tile" href="./README.md">
               <strong>README.md (instalación y reproducción)</strong>
-              Requisitos de R, cómo configurar <code>ENIGH_DIR</code> y pasos para desplegar en GitHub Pages.
+              Requisitos en Python, cómo configurar <code>ENIGH_DIR</code> y pasos para desplegar en GitHub Pages.
             </a>
-            <a class="method-link-tile" href="./R/01_build_base.R">
-              <strong>R/01_build_base.R</strong>
+            <a class="method-link-tile" href="./python/config.py">
+              <strong>python/config.py</strong>
+              Rutas configurables (<code>ENIGH_DIR</code>, <code>WORK_DIR</code>, <code>OUT_DIR</code>), catálogo de entidades y umbrales de publicación.
+            </a>
+            <a class="method-link-tile" href="./python/build_base.py">
+              <strong>python/build_base.py</strong>
               Construcción de base hogar, flujo de exclusiones y reconciliación con <code>noagro</code> y <code>agro</code>.
             </a>
-            <a class="method-link-tile" href="./R/02_diagnostico_entidades.R">
-              <strong>R/02_diagnostico_entidades.R</strong>
-              Diseño muestral completo, 500 y 1,000 réplicas <code>subbootstrap</code>, validación <code>beta</code> y 496 contrastes.
+            <a class="method-link-tile" href="./python/diagnostico_entidades.py">
+              <strong>python/diagnostico_entidades.py</strong>
+              Cuantiles ponderados (P25, P50, P75, P90, P99), 500 réplicas <code>subbootstrap</code> y validación contra el JSON maestro.
             </a>
-            <a class="method-link-tile" href="./R/03_estimaciones_y_modelo.R">
-              <strong>R/03_estimaciones_y_modelo.R</strong>
-              Regresión cuantílica Q50/Q90, soporte conjunto 30–44 × ≥100k, robustez y exportación JSON.
-            </a>
-            <a class="method-link-tile" href="./R/05_verify_outputs.R">
-              <strong>R/05_verify_outputs.R</strong>
-              Pruebas automatizadas de identidades contables, semáforo de publicación y esquema JSON.
+            <a class="method-link-tile" href="https://peps.python.org/pep-0008/" target="_blank" rel="noopener noreferrer">
+              <strong>Guía de estilo PEP 8 ↗</strong>
+              Estándar de formato y legibilidad aplicado en todo el código Python del proyecto.
             </a>
           </div>
           <p style="margin-top:1rem;margin-bottom:0;">
