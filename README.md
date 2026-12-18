@@ -32,29 +32,3 @@ vivir-solo/
 ├── .gitignore                      # Excluye ENIGH/, data_work/, *.zip, *.csv, *.rds y *.pkl
 └── README.md
 ```
-
-## Reproducir los cálculos en Python (PEP 8)
-
-Los cálculos se ejecutan de forma local/offline en **Python 3** (siguiendo la guía de estilo [PEP 8](https://peps.python.org/pep-0008/)) para generar los resultados agregados que consume la web estática.
-
-Requisitos en Python: `numpy`, `pandas`.
-
-1. Coloca los ZIP oficiales de la ENIGH 2024 Nueva Serie del INEGI (`concentradohogar`, `viviendas`, `noagro` y `agro`) en una carpeta local fuera del repositorio y define `ENIGH_DIR`.
-2. Ejecuta desde la raíz del repositorio:
-
-```powershell
-$env:ENIGH_DIR = "C:\ruta\a\tu\carpeta\ENIGH"
-py python/build_base.py
-py python/diagnostico_entidades.py
-```
-
-## Probar localmente y desplegar en GitHub Pages (\$0)
-
-```powershell
-py -m http.server 8080
-```
-
-Abre `http://localhost:8080/` y `http://localhost:8080/metodologia.html`. Todas las rutas usan `./`, por lo que funciona sin cambios en GitHub Pages (`https://<tu-usuario>.github.io/vivir-solo/`).
-
-1. Sube el repositorio público a GitHub (`git push -u origin main`).
-2. En **Settings → Pages → Build and deployment**, elige **Deploy from a branch**, rama **`main`** y carpeta **`/ (root)`**.
