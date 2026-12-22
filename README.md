@@ -2,7 +2,7 @@
 
 Aplicación web interactiva en español de México para explorar **cuánto pagaban de renta** las personas que vivían solas en distintos estados del país, **qué parte de su ingreso en dinero se les iba en ese gasto** y **cuánto les quedaba después de pagar la renta** (antes de comida, transporte, servicios y otros gastos), usando datos de la **ENIGH 2024 Nueva Serie** del INEGI.
 
-Diseñada para funcionar por **\$0 en GitHub Pages** como sitio estático (`HTML + CSS + JavaScript`) con rutas relativas (`./data/...`), manteniendo los microdatos y archivos intermedios fuera del repositorio público.
+Diseñada para funcionar **\GitHub Pages** como sitio estático (`HTML + CSS + JavaScript`) con rutas relativas (`./data/...`), manteniendo los microdatos y archivos intermedios fuera del repositorio público.
 
 ## Qué puedes hacer en la app
 
@@ -12,7 +12,7 @@ Diseñada para funcionar por **\$0 en GitHub Pages** como sitio estático (`HTML
 - **04 · ¿Y si comparamos perfiles parecidos? (sección aparte):** compara personas de 30 a 44 años en localidades de 100 mil habitantes o más (`Q50`) en las 25 entidades con soporte conjunto.
 - **Cómo hicimos las cuentas (`metodologia.html`):** guía paso a paso con un ejemplo inicial (\$15,000 de ingreso y \$6,000 de renta) y seis preguntas claras sobre a quiénes contamos, qué entra como ingreso, cómo se calculan los estados, cómo comparamos dos estados, qué hace la vista ajustada y hasta dónde llegan los datos.
 
-## Estructura lista para GitHub Pages (\$0)
+## Estructura del proyecto
 
 ```text
 vivir-solo/
